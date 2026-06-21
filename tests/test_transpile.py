@@ -1,6 +1,6 @@
 import dataclasses
 
-from pymd.profile import PYTHON
+from pymd.languages import PYTHON
 from pymd.transpile import transpile
 
 # Like PYTHON but also treats ``~~~`` as a fence. ``~~~`` is intentionally

@@ -1,7 +1,7 @@
 """Transpile a ``*.py.md`` Markdown document into Python source.
 
-Rules (driven by the active :class:`~pymd.profile.Profile`)
------------------------------------------------------------
+Rules (driven by the active :class:`~pymd.languages.base.Profile`)
+-----------------------------------------------------------------
 * Only *fenced* code blocks become source code. For the Python profile the
   fence character is the backtick only (```` ``` ````); a ``~~~`` line is
   treated as ordinary prose, not a fence.
@@ -16,7 +16,7 @@ Rules (driven by the active :class:`~pymd.profile.Profile`)
 
 import re
 
-from .profile import PYTHON, Profile
+from .languages import PYTHON, Profile
 
 
 def _open_re(fence_chars: frozenset[str]) -> re.Pattern[str]:

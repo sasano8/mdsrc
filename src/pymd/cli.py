@@ -27,7 +27,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .profile import PYTHON, Profile
+from .languages import PYTHON, Profile
 from .transpile import transpile
 
 PROFILE: Profile = PYTHON
