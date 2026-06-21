@@ -1,7 +1,7 @@
 """Document-driven tests.
 
-Test inputs live as real ``*.py.md`` documents under ``tests/fixtures``, split
-into two groups that are managed separately:
+Test inputs live as real ``*.py.md`` documents under ``tests/python/fixtures``,
+split into two groups that are managed separately:
 
 * ``fixtures/normal``   — well-formed documents that transpile to the intended
   Python. Their golden output must also be valid Python.

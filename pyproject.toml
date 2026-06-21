@@ -24,11 +24,13 @@ line-length = 100
 target-version = "py314"
 # Golden fixtures are byte-exact transpiler output (blank-line padding for line
 # alignment, and intentionally broken samples); never lint/format them.
-extend-exclude = ["tests/fixtures"]
+extend-exclude = ["tests/**/fixtures"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+# importlib mode lets per-language dirs reuse test file names
+# (e.g. tests/python/test_transpile.py and a future tests/shell/test_transpile.py).
+addopts = "-ra --import-mode=importlib"
