@@ -84,6 +84,12 @@ echo "this is documentation only"
 
 ## 実行例
 
+次のコマンドで Python スクリプトを実行します。
+
 ```bash
 uv run pymd run tutorials/hello.py.md
+```
+
+```bash
+uv run pymd run tutorials/app/
 ```
