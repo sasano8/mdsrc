@@ -1,10 +1,12 @@
 """Transpile a ``*.py.md`` Markdown document into Python source.
 
-Rules
------
-* Only *fenced* code blocks (```` ``` ```` or ``~~~``) become source code.
+Rules (driven by the active :class:`~pymd.profile.Profile`)
+-----------------------------------------------------------
+* Only *fenced* code blocks become source code. For the Python profile the
+  fence character is the backtick only (```` ``` ````); a ``~~~`` line is
+  treated as ordinary prose, not a fence.
 * A fence's language tag decides inclusion:
-  - empty, ``python`` or ``py``  -> included as Python source
+  - one of ``profile.languages`` (``""``, ``python``, ``py``) -> included
   - anything else (``bash``, ``json`` ...) -> ignored
 * Inline code (single backticks like ``x``) is never included.
 * Prose, fence markers and non-Python blocks are replaced by blank lines so
@@ -14,10 +16,13 @@ Rules
 
 import re
 
-# Opening fence: optional indent, >=3 of ` or ~, optional info string.
-_OPEN_RE = re.compile(r"^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})[ \t]*(?P<info>[^\s`]*)")
+from .profile import PYTHON, Profile
 
-_PYTHON_LANGS = {"", "python", "py", "python3"}
+
+def _open_re(fence_chars: frozenset[str]) -> re.Pattern[str]:
+    """Opening-fence matcher: optional indent, >=3 of an allowed fence char."""
+    alt = "|".join(re.escape(c) + "{3,}" for c in sorted(fence_chars))
+    return re.compile(rf"^(?P<indent>[ \t]*)(?P<fence>{alt})[ \t]*(?P<info>[^\s`]*)")
 
 
 def _is_close(line: str, fence_char: str, fence_len: int) -> bool:
@@ -28,8 +33,9 @@ def _is_close(line: str, fence_char: str, fence_len: int) -> bool:
     return set(stripped) == {fence_char} and len(stripped) >= fence_len
 
 
-def transpile(text: str) -> str:
-    """Convert Markdown *text* into Python source, preserving line numbers."""
+def transpile(text: str, profile: Profile = PYTHON) -> str:
+    """Convert Markdown *text* into source, preserving line numbers."""
+    open_re = _open_re(profile.fence_chars)
     out: list[str] = []
     in_block = False
     include = False
@@ -39,14 +45,14 @@ def transpile(text: str) -> str:
 
     for line in text.splitlines():
         if not in_block:
-            m = _OPEN_RE.match(line)
+            m = open_re.match(line)
             if m:
                 in_block = True
                 fence = m.group("fence")
                 fence_char = fence[0]
                 fence_len = len(fence)
                 indent = len(m.group("indent"))
-                include = m.group("info").lower() in _PYTHON_LANGS
+                include = m.group("info").lower() in profile.languages
             out.append("")  # prose or the opening fence line
             continue
 

@@ -1,4 +1,12 @@
+import dataclasses
+
+from pymd.profile import PYTHON
 from pymd.transpile import transpile
+
+# Like PYTHON but also treats ``~~~`` as a fence. ``~~~`` is intentionally
+# excluded from the shipped Python profile; this test profile keeps the engine's
+# tilde handling under test and documents that fences are profile-driven.
+TILDE_PROFILE = dataclasses.replace(PYTHON, name="python+tilde", fence_chars=frozenset({"`", "~"}))
 
 
 def test_default_block_is_python():
@@ -32,8 +40,14 @@ def test_line_numbers_are_preserved():
     assert out.splitlines()[3] == "raise ValueError('boom')"
 
 
-def test_tilde_fence():
-    assert "a = 9" in transpile("~~~python\na = 9\n~~~")
+def test_tilde_fence_excluded_by_default():
+    # The Python profile only recognizes backtick fences; ~~~ is prose.
+    assert "a = 9" not in transpile("~~~python\na = 9\n~~~")
+
+
+def test_tilde_fence_included_with_tilde_profile():
+    # A profile that lists "~" as a fence char does pick up ~~~ blocks.
+    assert "a = 9" in transpile("~~~python\na = 9\n~~~", TILDE_PROFILE)
 
 
 def test_indented_fence_dedented():

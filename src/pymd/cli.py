@@ -27,15 +27,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .profile import PYTHON, Profile
 from .transpile import transpile
 
-MD_SUFFIX = ".py.md"
+PROFILE: Profile = PYTHON
+MD_SUFFIX = PROFILE.input_suffix
 
 
-def resolve_runner(explicit: str | None) -> list[str]:
-    """Decide the command used to execute the generated Python.
+def resolve_runner(explicit: str | None, profile: Profile = PROFILE) -> list[str]:
+    """Decide the command used to execute the generated source.
 
-    Priority: ``--runner`` > ``$PYMD_RUNNER`` > ``uv run python`` (when a uv
+    Priority: ``--runner`` > ``$PYMD_RUNNER`` > the profile's runner (when a uv
     project is detected) > the interpreter running pymd.
     """
     if explicit:
@@ -44,19 +46,19 @@ def resolve_runner(explicit: str | None) -> list[str]:
     if env:
         return shlex.split(env)
     if shutil.which("uv") and (Path("pyproject.toml").exists() or Path("uv.lock").exists()):
-        return ["uv", "run", "python"]
+        return list(profile.runner)
     return [sys.executable]
 
 
-def output_path(md: Path) -> Path:
-    """``foo.py.md`` -> ``foo.py`` (drop the trailing ``.md``)."""
-    return md.with_name(md.name[: -len(".md")])
+def output_path(md: Path, profile: Profile = PROFILE) -> Path:
+    """``foo.py.md`` -> ``foo.py`` (swap the input suffix for the output one)."""
+    return md.with_name(md.name[: -len(profile.input_suffix)] + profile.output_suffix)
 
 
 def build_file(md: Path) -> Path:
     """Transpile a single ``*.py.md`` file and return the generated path."""
     out = output_path(md)
-    out.write_text(transpile(md.read_text(encoding="utf-8")), encoding="utf-8")
+    out.write_text(transpile(md.read_text(encoding="utf-8"), PROFILE), encoding="utf-8")
     return out
 
 
