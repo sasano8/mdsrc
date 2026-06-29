@@ -1,8 +1,8 @@
 name: Release
 
 # pymd を PyPI へ公開する（func-release-pypi）。
-# - PR: テスト + ビルド検証のみ（make check / uv build / twine check）。公開しない。
-# - v* タグの push のみ: tag↔version 一致を検証 → テスト → ビルド → そのまま PyPI 公開。
+# - v* タグの push のときだけ実行: tag↔version 一致を検証 → テスト → ビルド → そのまま PyPI 公開。
+#   通常ブランチ/PR では走らない（テストは ci.yml が全ブランチで担保＝こちらはリリース専用）。
 #
 # リリース手順:
 #   1. pyproject.toml の version を上げてコミット・main へ。
@@ -13,7 +13,6 @@ name: Release
 on:
   push:
     tags: ['v*']
-  pull_request:
 
 # top-level は最小権限。OIDC に必要な id-token は publish job だけに与える。
 permissions:
