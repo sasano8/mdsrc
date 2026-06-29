@@ -1,0 +1,40 @@
+name: Release (TestPyPI dry-run)
+
+# 手動実行でビルド→TestPyPI へ公開し、OIDC/ビルド/公開の一連を素振りする隔離ワークフロー。
+# 本番の release.yml には触れない。確認できたらこのファイルは削除してよい。
+#
+# 事前設定（1 回だけ）:
+#   - TestPyPI（test.pypi.org）で pending publisher を登録:
+#       project=pymd / owner=sasano8 / repo=pymd / workflow=release-testpypi.yml / environment=testpypi
+#   - GitHub: Settings → Environments → testpypi を作成
+# 実行: Actions → "Release (TestPyPI dry-run)" → Run workflow
+# 注意: TestPyPI も同一 version の再公開を拒否する。複数回試すなら version を上げる（例 0.1.0.dev1）。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testpypi:
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/pymd
+    permissions:
+      id-token: write   # Trusted Publishing（OIDC）に必須。トークンは保存しない。
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Lint & format check & test
+        run: make check
+      - name: Build sdist + wheel (+ twine check)
+        run: make dist
+      - name: Publish to TestPyPI (Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
