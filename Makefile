@@ -7,7 +7,7 @@ RUFF_VERSION := 0.15.18
 # lint/format/test の対象
 SRC := src tests
 
-.PHONY: help sync format format-check lint test check dist publish build run-hello run-app run tutorials clean
+.PHONY: help sync format format-check lint test check dist publish changelog changelog-unreleased changelog-release build run-hello run-app run tutorials clean
 
 help:  ## このヘルプを表示
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -41,6 +41,18 @@ dist:  ## 配布物 (sdist+wheel) を dist/ にビルドし twine check
 
 publish: dist  ## 手動公開（非常用。正路は CI の Trusted Publishing）
 	uv publish
+
+# CHANGELOG.md を conventional commits から生成（生成後に手で整えてよい＝CHANGELOG が正本）。
+changelog:  ## CHANGELOG.md を git-cliff で生成
+	uvx --from 'git-cliff>=2,<3' git-cliff -o CHANGELOG.md
+
+changelog-unreleased:  ## 次リリース分（未タグ）の変更をプレビュー表示
+	uvx --from 'git-cliff>=2,<3' git-cliff --unreleased
+
+# リリース直前に未タグ分を VERSION の節へ確定する（例: make changelog-release VERSION=v0.2.0）。
+# 実行後 CHANGELOG.md をコミット → git tag VERSION を打つ。CI がこの節を Release 本文に流す。
+changelog-release:  ## CHANGELOG を VERSION で確定（make changelog-release VERSION=v0.2.0）
+	uvx --from 'git-cliff>=2,<3' git-cliff --tag $(VERSION) -o CHANGELOG.md
 
 build:  ## tutorials/ 配下を *.py に変換（実行はしない）
 	@uv run pymd build tutorials
