@@ -1,0 +1,66 @@
+name: Release
+
+# pymd を PyPI へ公開する（func-release-pypi）。
+# - PR: テスト + ビルド検証のみ（make check / uv build / twine check）。公開しない。
+# - v* タグの push のみ: tag↔version 一致を検証 → テスト → ビルド → そのまま PyPI 公開。
+#
+# リリース手順:
+#   1. pyproject.toml の version を上げてコミット・main へ。
+#   2. git tag v<version>（例 v0.2.0）を打って push する。
+#   3. 本 workflow が tag↔version 一致を検証 → テスト → ビルド → PyPI 公開（検証が通れば自動）。
+# 事前に PyPI 側で pending publisher（repo / release.yml / environment=pypi）を登録しておくこと。
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+
+# top-level は最小権限。OIDC に必要な id-token は publish job だけに与える。
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6   # Node20 廃止予告に追従して新しめの版を使う
+        with:
+          enable-cache: true
+      # タグ push のときだけ tag 名と pyproject の version 一致を検証（上げ忘れ・不一致を公開前に弾く）。
+      - name: Verify version matches tag
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          ver="$(uv version --short 2>/dev/null || grep -m1 '^version' pyproject.toml | cut -d'"' -f2)"
+          test "$tag" = "$ver" || { echo "tag=$tag != version=$ver"; exit 1; }
+      # リリース前にテスト（format-check + test）を必ず通す。
+      - name: Lint & format check & test
+        run: make check
+      - name: Build sdist + wheel (+ twine check)
+        run: make dist   # pymd の `build` は tutorials 変換のため、パッケージングは `dist`
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    # ★ 本番条件でのみ実行：v* タグの push のときだけ。PR は環境保護に触れない（CI を割らない核）。
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pymd
+    permissions:
+      id-token: write   # Trusted Publishing（OIDC）に必須。トークンは保存しない。
+    steps:
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Publish to PyPI (Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1

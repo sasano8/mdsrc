@@ -7,7 +7,7 @@ RUFF_VERSION := 0.15.18
 # lint/format/test の対象
 SRC := src tests
 
-.PHONY: help sync format format-check lint test check build run-hello run-app run tutorials clean
+.PHONY: help sync format format-check lint test check dist publish build run-hello run-app run tutorials clean
 
 help:  ## このヘルプを表示
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -31,6 +31,16 @@ test:  ## テストを実行
 	@uv run pytest
 
 check: format-check test  ## 一括検証（format 確認 + test）
+
+# パッケージング（PyPI 配布物）。注: pymd の `build` は tutorials 変換に使うため、
+# パッケージのビルドは `dist` を使う（名前衝突の回避）。
+dist:  ## 配布物 (sdist+wheel) を dist/ にビルドし twine check
+	rm -rf dist
+	uv build
+	uvx twine@6 check dist/*
+
+publish: dist  ## 手動公開（非常用。正路は CI の Trusted Publishing）
+	uv publish
 
 build:  ## tutorials/ 配下を *.py に変換（実行はしない）
 	@uv run pymd build tutorials
