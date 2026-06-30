@@ -2,9 +2,12 @@ name: CI
 
 # 品質ゲート（format-check + test）を全ブランチで機械的に回す（unit-quality R17）。
 # push は全ブランチ対象、PR でも回す。
+# タグ push（v*）では走らせない＝リリース時は release.yml の build(check)→publish
+# が直列で品質ゲートを担うため、ここで check を並走させない。
 
 on:
   push:
+    branches: ['**']   # 全ブランチ。タグ push は対象外（release.yml に委譲）。
   pull_request:
 
 jobs:
