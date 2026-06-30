@@ -1,19 +1,19 @@
-"""Command line interface for pymd.
+"""Command line interface for mdsrc.
 
 Mirrors the ``python`` launcher, but delegates execution to a *runner* so the
-target runs in the project's environment, not pymd's own interpreter::
+target runs in the project's environment, not mdsrc's own interpreter::
 
-    pymd run foo.py.md        ~  <runner> foo.py
-    pymd run -m pkg           ~  <runner> -m pkg
-    pymd run somedir/         ~  <runner> somedir/   (runs __main__.py)
-    pymd build [path]            transpile only, no execution
+    mdsrc run foo.py.md        ~  <runner> foo.py
+    mdsrc run -m pkg           ~  <runner> -m pkg
+    mdsrc run somedir/         ~  <runner> somedir/   (runs __main__.py)
+    mdsrc build [path]            transpile only, no execution
 
 The runner defaults to ``uv run python`` when a uv project is detected,
 otherwise to the current interpreter. Override it with ``--runner`` or the
-``PYMD_RUNNER`` environment variable, e.g.::
+``MDSRC_RUNNER`` environment variable, e.g.::
 
-    pymd run --runner "uv run python -O" foo.py.md
-    PYMD_RUNNER="python3.14" pymd run foo.py.md
+    mdsrc run --runner "uv run python -O" foo.py.md
+    MDSRC_RUNNER="python3.14" mdsrc run foo.py.md
 
 Before running, every ``*.py.md`` under the build root is transpiled to a
 sibling ``.py`` so that imports between Markdown modules resolve.
@@ -37,12 +37,12 @@ MD_SUFFIX = PROFILE.input_suffix
 def resolve_runner(explicit: str | None, profile: Profile = PROFILE) -> list[str]:
     """Decide the command used to execute the generated source.
 
-    Priority: ``--runner`` > ``$PYMD_RUNNER`` > the profile's runner (when a uv
-    project is detected) > the interpreter running pymd.
+    Priority: ``--runner`` > ``$MDSRC_RUNNER`` > the profile's runner (when a uv
+    project is detected) > the interpreter running mdsrc.
     """
     if explicit:
         return shlex.split(explicit)
-    env = os.environ.get("PYMD_RUNNER")
+    env = os.environ.get("MDSRC_RUNNER")
     if env:
         return shlex.split(env)
     if shutil.which("uv") and (Path("pyproject.toml").exists() or Path("uv.lock").exists()):
@@ -82,13 +82,13 @@ def _build_root_for(target: Path) -> Path:
 def cmd_build(args: argparse.Namespace) -> int:
     root = Path(args.path)
     if not root.exists():
-        print(f"pymd: no such file or directory: {root}", file=sys.stderr)
+        print(f"mdsrc: no such file or directory: {root}", file=sys.stderr)
         return 2
     built = build_tree(root)
     for path in built:
         print(f"built {path}")
     if not built:
-        print("pymd: no *.py.md files found", file=sys.stderr)
+        print("mdsrc: no *.py.md files found", file=sys.stderr)
         return 1
     return 0
 
@@ -103,12 +103,12 @@ def cmd_run(args: argparse.Namespace) -> int:
         return subprocess.run(cmd).returncode
 
     if args.target is None:
-        print("pymd run: a TARGET or -m MODULE is required", file=sys.stderr)
+        print("mdsrc run: a TARGET or -m MODULE is required", file=sys.stderr)
         return 2
 
     target = Path(args.target)
     if not target.exists():
-        print(f"pymd: can't open file {target}: no such file", file=sys.stderr)
+        print(f"mdsrc: can't open file {target}: no such file", file=sys.stderr)
         return 2
 
     build_tree(_build_root_for(target))
@@ -126,7 +126,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="pymd", description=__doc__)
+    parser = argparse.ArgumentParser(prog="mdsrc", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_run = sub.add_parser("run", help="transpile then execute")
@@ -136,7 +136,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--runner",
         help="command to execute the generated Python "
         "(default: 'uv run python' in a uv project, else "
-        "the current interpreter; also $PYMD_RUNNER)",
+        "the current interpreter; also $MDSRC_RUNNER)",
     )
     p_run.add_argument("extra", nargs=argparse.REMAINDER, help="arguments forwarded to the program")
     p_run.set_defaults(func=cmd_run)

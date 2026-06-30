@@ -1,6 +1,6 @@
 """Transpile behavior under the Python profile (the default)."""
 
-from pymd.transpile import transpile
+from mdsrc.transpile import transpile
 
 
 def test_default_block_is_python():

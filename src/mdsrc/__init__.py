@@ -1,4 +1,4 @@
-"""pymd: treat Markdown (*.py.md) as Python source."""
+"""mdsrc: treat Markdown (*.py.md) as Python source."""
 
 from .transpile import transpile
 

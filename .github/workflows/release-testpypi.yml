@@ -5,7 +5,7 @@ name: Release (TestPyPI dry-run)
 #
 # 事前設定（1 回だけ）:
 #   - TestPyPI（test.pypi.org）で pending publisher を登録:
-#       project=pymd / owner=sasano8 / repo=pymd / workflow=release-testpypi.yml / environment=testpypi
+#       project=mdsrc / owner=sasano8 / repo=pymd / workflow=release-testpypi.yml / environment=testpypi
 #   - GitHub: Settings → Environments → testpypi を作成
 # 実行: Actions → "Release (TestPyPI dry-run)" → Run workflow
 # 注意: TestPyPI も同一 version の再公開を拒否する。複数回試すなら version を上げる（例 0.1.0.dev1）。
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/p/pymd
+      url: https://test.pypi.org/p/mdsrc
     permissions:
       id-token: write   # Trusted Publishing（OIDC）に必須。トークンは保存しない。
     steps:

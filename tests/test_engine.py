@@ -2,8 +2,8 @@
 
 import dataclasses
 
-from pymd.languages import PYTHON
-from pymd.transpile import transpile
+from mdsrc.languages import PYTHON
+from mdsrc.transpile import transpile
 
 # Like PYTHON but also treats ``~~~`` as a fence. Demonstrates that fence
 # recognition comes from the profile, not from anything Python-specific.

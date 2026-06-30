@@ -1,6 +1,6 @@
 name: Release
 
-# pymd を PyPI へ公開する（func-release-pypi）。
+# mdsrc を PyPI へ公開する（func-release-pypi）。
 # - v* タグの push のときだけ実行: tag↔version 一致を検証 → テスト → ビルド → そのまま PyPI 公開。
 #   通常ブランチ/PR では走らない（テストは ci.yml が全ブランチで担保＝こちらはリリース専用）。
 #
@@ -38,7 +38,7 @@ jobs:
       - name: Lint & format check & test
         run: make check
       - name: Build sdist + wheel (+ twine check)
-        run: make dist   # pymd の `build` は tutorials 変換のため、パッケージングは `dist`
+        run: make dist   # mdsrc の `build` は tutorials 変換のため、パッケージングは `dist`
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
         with:
@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/pymd
+      url: https://pypi.org/p/mdsrc
     permissions:
       id-token: write   # Trusted Publishing（OIDC）に必須。トークンは保存しない。
     steps:

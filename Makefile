@@ -1,4 +1,4 @@
-# pymd — 開発タスク
+# mdsrc — 開発タスク
 # format は uvx で ruff のバージョンを固定して実行する（環境差を排除）。
 
 # ruff のピン留めバージョン（更新時はここだけ変える。py314 対応版＝0.15+ 目安）
@@ -32,7 +32,7 @@ test:  ## テストを実行
 
 check: format-check test  ## 一括検証（format 確認 + test）
 
-# パッケージング（PyPI 配布物）。注: pymd の `build` は tutorials 変換に使うため、
+# パッケージング（PyPI 配布物）。注: mdsrc の `build` は tutorials 変換に使うため、
 # パッケージのビルドは `dist` を使う（名前衝突の回避）。
 dist:  ## 配布物 (sdist+wheel) を dist/ にビルドし twine check
 	rm -rf dist
@@ -55,13 +55,13 @@ changelog-release:  ## CHANGELOG を VERSION で確定（make changelog-release 
 	uvx --from 'git-cliff>=2,<3' git-cliff --tag $(VERSION) -o CHANGELOG.md
 
 build:  ## tutorials/ 配下を *.py に変換（実行はしない）
-	@uv run pymd build tutorials
+	@uv run mdsrc build tutorials
 
 run-hello:  ## 単一ファイル例（python hello.py 相当）
-	@uv run pymd run tutorials/hello.py.md
+	@uv run mdsrc run tutorials/hello.py.md
 
 run-app:  ## ディレクトリ例（python dir/ 相当、__main__.py を実行）
-	@uv run pymd run tutorials/app/
+	@uv run mdsrc run tutorials/app/
 
 run: run-hello run-app  ## サンプルをまとめて実行
 

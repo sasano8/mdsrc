@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from pymd.transpile import transpile
+from mdsrc.transpile import transpile
 
 FIXTURES = Path(__file__).parent / "fixtures"
 NORMAL = sorted((FIXTURES / "normal").glob("*.py.md"))

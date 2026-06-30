@@ -1,6 +1,6 @@
 """Transpile a ``*.py.md`` Markdown document into Python source.
 
-Rules (driven by the active :class:`~pymd.languages.base.Profile`)
+Rules (driven by the active :class:`~mdsrc.languages.base.Profile`)
 -----------------------------------------------------------------
 * Only *fenced* code blocks become source code. For the Python profile the
   fence character is the backtick only (```` ``` ````); a ``~~~`` line is
